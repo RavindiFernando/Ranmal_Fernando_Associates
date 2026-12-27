@@ -62,7 +62,7 @@ const ProcessSection = () => {
           <span className={`inline-block transition-all duration-1000 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}>
             <Eyebrow>03 / How We Work</Eyebrow>
           </span>
-          <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold text-primary mt-4">
+          <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-primary mt-4">
             <SplitText text="Our Process" play={isVisible} delay={100} />
           </h2>
           <p

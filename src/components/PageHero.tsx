@@ -41,7 +41,7 @@ const PageHero = ({ eyebrow, title, description, image }: PageHeroProps) => {
     <section
       ref={sectionRef}
       onPointerMove={trackPointer}
-      className="relative min-h-[75vh] flex items-center overflow-hidden bg-surface-dark"
+      className="relative min-h-[70vh] flex items-center overflow-hidden bg-surface-dark"
     >
       <div
         className="absolute inset-0 will-change-transform"
@@ -75,7 +75,7 @@ const PageHero = ({ eyebrow, title, description, image }: PageHeroProps) => {
             <Eyebrow tone="dark">{eyebrow}</Eyebrow>
           </span>
 
-          <h1 className="mt-6 text-5xl sm:text-6xl lg:text-7xl xl:text-8xl font-bold leading-[0.98] text-white">
+          <h1 className="mt-6 text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.05] text-white">
             <SplitText text={title} play={isVisible} delay={120} stagger={110} />
           </h1>
 

@@ -507,3 +507,20 @@ html {
   }
   .grain { display: none; }
 }
+
+/* Cards that re-enter when a filter or view changes (parent sets data-inview) */
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(40px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+[data-inview="false"] .card-in { opacity: 0; }
+[data-inview="true"] .card-in {
+  animation: cardIn 0.9s var(--ease-out-expo) both;
+  animation-delay: var(--delay, 0ms);
+}
+
+@keyframes modalImg {
+  from { transform: scale(1.15); opacity: 0.3; }
+  to { transform: scale(1); opacity: 1; }
+}
+.animate-modal-img { animation: modalImg 1.1s var(--ease-out-expo) both; }

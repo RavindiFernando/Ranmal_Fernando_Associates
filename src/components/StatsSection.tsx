@@ -54,7 +54,7 @@ const StatsSection = () => {
           >
             <Eyebrow>01 / Track Record</Eyebrow>
           </span>
-          <h2 className="mt-4 text-3xl md:text-5xl lg:text-6xl font-bold text-primary mb-5 md:mb-6">
+          <h2 className="mt-4 text-3xl md:text-4xl lg:text-5xl font-bold text-primary mb-5 md:mb-6">
             <SplitText text="Proven Track Record" play={isVisible} delay={100} />
             <br />
             <SplitText text="of Excellence" play={isVisible} delay={340} className="text-primary/60" />
@@ -114,8 +114,8 @@ const StatsSection = () => {
                   {String(index + 1).padStart(2, "0")}
                 </span>
 
-                <div className="relative flex-shrink-0 w-32 sm:w-48 xl:w-56">
-                  <h3 className="font-display text-4xl sm:text-5xl xl:text-6xl font-black text-primary leading-none whitespace-nowrap transition-transform duration-500 group-hover:translate-x-2">
+                <div className="relative flex-shrink-0 w-28 sm:w-40 xl:w-44">
+                  <h3 className="font-display text-3xl sm:text-4xl xl:text-5xl font-black text-primary leading-none whitespace-nowrap transition-transform duration-500 group-hover:translate-x-2">
                     {stat.render(isVisible)}
                   </h3>
                 </div>

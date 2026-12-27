@@ -62,7 +62,7 @@ const ServicesSection = () => {
           }`}
         >
           <Eyebrow>What We Do</Eyebrow>
-          <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold text-primary mt-4">
+          <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-primary mt-4">
             <SplitText text="Capabilities Built Around Your Structure" play={isVisible} delay={100} stagger={70} />
           </h2>
         </div>

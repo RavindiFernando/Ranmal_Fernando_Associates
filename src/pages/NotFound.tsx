@@ -34,7 +34,7 @@ const NotFound = () => {
 
       <div className="relative z-10 text-center px-6">
         <Eyebrow tone="dark">Error 404 · Off the drawing</Eyebrow>
-        <h1 className="mt-6 text-5xl sm:text-7xl font-bold leading-[0.95]">
+        <h1 className="mt-6 text-4xl sm:text-6xl font-bold leading-[0.95]">
           <SplitText text="This page" play={introDone} delay={200} />
           <br />
           <SplitText text="wasn't built." play={introDone} delay={360} className="text-primary2" />
