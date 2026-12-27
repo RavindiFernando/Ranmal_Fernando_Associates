@@ -40,7 +40,7 @@ const Footer = () => {
             <span className={`inline-block transition-all duration-1000 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}>
               <Eyebrow tone="dark">Start a project</Eyebrow>
             </span>
-            <h2 className="mt-6 text-5xl sm:text-6xl lg:text-7xl xl:text-8xl font-semibold leading-[0.95] tracking-tight">
+            <h2 className="mt-6 text-4xl sm:text-5xl lg:text-6xl font-semibold leading-[1] tracking-tight">
               <span className="block">
                 <SplitText text="Let's build" play={isVisible} delay={100} />
               </span>
