@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 
@@ -14,14 +14,42 @@ const navItems = [
 const Navigation = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  const [hovered, setHovered] = useState<number | null>(null);
+  const [pill, setPill] = useState<{ left: number; width: number } | null>(null);
+  const itemRefs = useRef<(HTMLAnchorElement | null)[]>([]);
   const location = useLocation();
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 24);
+      // hide while scrolling down, reveal on any upward scroll
+      if (Math.abs(y - last) > 6) {
+        setHidden(y > last && y > 160);
+        last = y;
+      }
+    };
     onScroll();
-    window.addEventListener("scroll", onScroll);
+    window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  const activeIndex = navItems.findIndex((item) => item.path === location.pathname);
+  const highlight = hovered ?? (activeIndex >= 0 ? activeIndex : null);
+
+  // Slide the pill under the hovered item, or back to the active one.
+  useLayoutEffect(() => {
+    const measure = () => {
+      const el = highlight !== null ? itemRefs.current[highlight] : null;
+      setPill(el ? { left: el.offsetLeft, width: el.offsetWidth } : null);
+    };
+    measure();
+    document.fonts?.ready.then(measure);
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [highlight]);
 
   useEffect(() => {
     setIsOpen(false);
@@ -38,7 +66,11 @@ const Navigation = () => {
 
   return (
     <>
-      <header className="fixed top-3 md:top-5 inset-x-0 z-[9999] flex justify-center px-3 pointer-events-none">
+      <header
+        className={`fixed top-3 md:top-5 inset-x-0 z-[9999] flex justify-center px-3 pointer-events-none transition-transform duration-700 [transition-timing-function:cubic-bezier(0.19,1,0.22,1)] ${
+          hidden && !isOpen ? "-translate-y-[150%]" : "translate-y-0"
+        }`}
+      >
         <nav
           className={`pointer-events-auto flex items-center gap-1 rounded-full border border-white/10 backdrop-blur-xl transition-all duration-500 ${
             scrolled
@@ -48,25 +80,40 @@ const Navigation = () => {
         >
           <Link
             to="/"
-            className="flex items-center gap-3 pr-3 lg:pr-5 lg:mr-1.5 lg:border-r lg:border-white/10"
+            className="group/logo flex items-center gap-3 pr-3 lg:pr-5 lg:mr-1.5 lg:border-r lg:border-white/10"
           >
-            <span className="h-10 w-10 md:h-11 md:w-11 rounded-full bg-primary2 flex items-center justify-center shrink-0">
+            <span className="h-10 w-10 md:h-11 md:w-11 rounded-full bg-primary2 flex items-center justify-center shrink-0 transition-transform duration-700 [transition-timing-function:cubic-bezier(0.19,1,0.22,1)] group-hover/logo:rotate-[360deg] group-hover/logo:scale-105">
               <img src="/images/logo.png" alt="RFA" className="h-6 md:h-7 w-auto" />
             </span>
-            <span className="font-display font-bold uppercase tracking-wide text-primary2 text-base md:text-lg xl:text-xl whitespace-nowrap">
+            <span className="font-display font-bold uppercase tracking-wide text-primary2 text-[13px] min-[400px]:text-sm sm:text-base md:text-lg xl:text-xl whitespace-nowrap">
               Ranmal Fernando Associates
             </span>
           </Link>
 
-          <ul className="hidden lg:flex items-center gap-0.5">
-            {navItems.map((item) => (
+          <ul
+            className="relative hidden lg:flex items-center gap-0.5"
+            onMouseLeave={() => setHovered(null)}
+          >
+            <span
+              aria-hidden="true"
+              className="absolute top-0 bottom-0 rounded-full bg-primary2 transition-all duration-500 [transition-timing-function:cubic-bezier(0.19,1,0.22,1)]"
+              style={{
+                left: pill?.left ?? 0,
+                width: pill?.width ?? 0,
+                opacity: pill ? 1 : 0,
+              }}
+            />
+            {navItems.map((item, i) => (
               <li key={item.path}>
                 <Link
+                  ref={(el) => {
+                    itemRefs.current[i] = el;
+                  }}
                   to={item.path}
-                  className={`block px-3.5 xl:px-4 py-2.5 rounded-full text-[15px] xl:text-base font-medium transition-all duration-300 ${
-                    isActive(item.path)
-                      ? "bg-primary2 text-primary"
-                      : "text-white/70 hover:text-white hover:bg-white/5"
+                  onMouseEnter={() => setHovered(i)}
+                  aria-current={isActive(item.path) ? "page" : undefined}
+                  className={`relative block px-3.5 xl:px-4 py-2.5 rounded-full text-[15px] xl:text-base font-medium transition-colors duration-300 ${
+                    highlight === i ? "text-primary" : "text-white/70"
                   }`}
                 >
                   {item.name}
@@ -108,14 +155,14 @@ const Navigation = () => {
             {navItems.map((item, i) => (
               <li
                 key={item.path}
-                className={`overflow-hidden transition-all duration-500 ${
-                  isOpen ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
-                }`}
-                style={{ transitionDelay: isOpen ? `${250 + i * 60}ms` : "0ms" }}
+                className="overflow-hidden"
               >
                 <Link
                   to={item.path}
-                  className="group flex items-baseline gap-4 py-2"
+                  className={`group flex items-baseline gap-4 py-2 transition-all duration-700 [transition-timing-function:cubic-bezier(0.19,1,0.22,1)] ${
+                    isOpen ? "translate-y-0 opacity-100" : "translate-y-full opacity-0"
+                  }`}
+                  style={{ transitionDelay: isOpen ? `${250 + i * 70}ms` : "0ms" }}
                 >
                   <span className="font-mono text-xs text-primary2/40">
                     {String(i + 1).padStart(2, "0")}

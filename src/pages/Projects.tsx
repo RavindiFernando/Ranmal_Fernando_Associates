@@ -4,7 +4,9 @@ import PageHero from "@/components/PageHero";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { MapPin, Eye } from "lucide-react";
+import { Link } from "react-router-dom";
 import { useState, useEffect, useRef } from "react";
+import { tiltHandlers } from "@/lib/motion";
 import project1 from "@/assets/project1.jpeg";
 import project2 from "@/assets/project2.jpg";
 import project3 from "@/assets/project3.jpg";
@@ -183,48 +185,65 @@ const Projects = () => {
               return (
                 <div
                   key={project.id}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`View ${project.title}`}
                   onClick={() => setSelectedId(project.id)}
-                  className={`relative overflow-hidden rounded-2xl group cursor-pointer shadow-lg hover:shadow-2xl transition-all duration-700 mb-4 md:mb-5 break-inside-avoid ${
-                    projectsVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      setSelectedId(project.id);
+                    }
+                  }}
+                  {...tiltHandlers(5)}
+                  className={`group mb-4 md:mb-5 break-inside-avoid cursor-pointer outline-none transition-all duration-1000 [transition-timing-function:cubic-bezier(0.19,1,0.22,1)] ${
+                    projectsVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-16'
                   }`}
-                  style={{ transitionDelay: `${index * 100}ms` }}
+                  style={{ transitionDelay: `${index * 90}ms` }}
                 >
-                  <img
-                    src={project.image}
-                    alt={project.title}
-                    className={`block w-full h-auto object-cover transition-transform [transition-duration:2000ms] ease-out group-hover:scale-105 ${
-                      isSpotlit ? 'scale-105' : 'scale-100'
-                    }`}
-                  />
-                  <div
-                    className={`absolute inset-0 bg-gradient-to-t from-black/90 via-black/10 to-transparent transition-all duration-500 group-hover:from-black/95 ${
-                      isSpotlit ? 'from-black/95' : ''
-                    }`}
-                  />
+                  <div className="tilt relative overflow-hidden rounded-2xl shadow-lg group-hover:shadow-2xl group-hover:shadow-primary/30 group-focus-visible:ring-4 group-focus-visible:ring-primary/40 transition-shadow duration-500">
+                    <img
+                      src={project.image}
+                      alt={project.title}
+                      className={`block w-full h-auto object-cover transition-transform [transition-duration:2000ms] [transition-timing-function:cubic-bezier(0.19,1,0.22,1)] group-hover:scale-110 ${
+                        isSpotlit ? 'scale-105' : 'scale-100'
+                      }`}
+                    />
+                    <div
+                      className={`absolute inset-0 bg-gradient-to-t from-black/90 via-black/10 to-transparent transition-all duration-500 group-hover:from-black/95 ${
+                        isSpotlit ? 'from-black/95' : ''
+                      }`}
+                    />
+                    <div className="tilt-spot" />
 
-                  <div
-                    className={`absolute top-3 right-3 md:top-4 md:right-4 h-9 w-9 md:h-10 md:w-10 rounded-full bg-white/15 backdrop-blur-sm flex items-center justify-center transition-all duration-300 group-hover:opacity-100 group-hover:translate-y-0 ${
-                      isSpotlit ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-1'
-                    }`}
-                  >
-                    <Eye className="h-4 w-4 md:h-5 md:w-5 text-white" />
-                  </div>
+                    <span className="absolute top-3 left-3 md:top-4 md:left-4 font-mono text-[11px] text-white/80 rounded-full bg-black/25 backdrop-blur-md px-3 py-1 border border-white/15">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
 
-                  <div className="absolute bottom-0 left-0 right-0 p-4 md:p-5 text-white">
-                    <h3 className="text-base md:text-xl font-bold leading-snug">
-                      {project.title}
-                    </h3>
-                    <div className="flex items-center gap-1 text-xs md:text-sm text-white/80 mt-1">
-                      <MapPin className="h-3.5 w-3.5 md:h-4 md:w-4 shrink-0" />
-                      <span className="line-clamp-1">{project.location}</span>
-                    </div>
-                    <p
-                      className={`text-xs md:text-sm text-white/80 leading-relaxed mt-2 overflow-hidden transition-all duration-500 line-clamp-2 group-hover:max-h-20 group-hover:opacity-100 ${
-                        isSpotlit ? 'max-h-20 opacity-100' : 'max-h-0 opacity-0'
+                    <div
+                      className={`absolute top-3 right-3 md:top-4 md:right-4 h-9 w-9 md:h-10 md:w-10 rounded-full bg-primary2 text-primary flex items-center justify-center transition-all duration-500 group-hover:scale-100 group-hover:opacity-100 ${
+                        isSpotlit ? 'opacity-100 scale-100' : 'opacity-0 scale-50'
                       }`}
                     >
-                      {project.description}
-                    </p>
+                      <Eye className="h-4 w-4 md:h-5 md:w-5" />
+                    </div>
+
+                    <div className="absolute bottom-0 left-0 right-0 p-4 md:p-5 text-white">
+                      <h3 className="text-base md:text-xl font-bold leading-snug">
+                        <span className="link-draw pb-0.5">{project.title}</span>
+                      </h3>
+                      <div className="flex items-center gap-1 text-xs md:text-sm text-white/80 mt-1">
+                        <MapPin className="h-3.5 w-3.5 md:h-4 md:w-4 shrink-0" />
+                        <span className="line-clamp-1">{project.location}</span>
+                      </div>
+                      <p
+                        className={`text-xs md:text-sm text-white/80 leading-relaxed mt-2 overflow-hidden transition-all duration-500 line-clamp-2 group-hover:max-h-20 group-hover:opacity-100 ${
+                          isSpotlit ? 'max-h-20 opacity-100' : 'max-h-0 opacity-0'
+                        }`}
+                      >
+                        {project.description}
+                      </p>
+                    </div>
                   </div>
                 </div>
               );
@@ -258,8 +277,8 @@ const Projects = () => {
                 <p className="text-muted-foreground leading-relaxed">
                   {selectedProject.description}
                 </p>
-                <Button className="w-full sm:w-auto" asChild>
-                  <a href="/contact">Discuss a Similar Project</a>
+                <Button className="btn-sweep w-full sm:w-auto rounded-full px-6 hover:bg-primary hover:text-primary [--sweep:hsl(var(--primary2))] transition-colors duration-500" asChild>
+                  <Link to="/contact">Discuss a Similar Project</Link>
                 </Button>
               </div>
             </>

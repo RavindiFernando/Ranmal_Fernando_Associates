@@ -1,6 +1,8 @@
 import { ClipboardList, Compass, Hammer, KeySquare } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import Eyebrow from "@/components/Eyebrow";
+import SplitText from "@/components/motion/SplitText";
+import { useInView, useScrollProgress } from "@/lib/motion";
 
 const steps = [
   {
@@ -29,92 +31,88 @@ const steps = [
   },
 ];
 
-const STEP_INTERVAL = 550;
-
 const ProcessSection = () => {
-  const [isVisible, setIsVisible] = useState(false);
+  const [headRef, isVisible] = useInView<HTMLDivElement>();
   const [activeStep, setActiveStep] = useState(-1);
-  const sectionRef = useRef<HTMLDivElement>(null);
+  const lineRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) setIsVisible(true);
-      },
-      { threshold: 0, rootMargin: "0px 0px -10% 0px" }
-    );
-    if (sectionRef.current) observer.observe(sectionRef.current);
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    if (!isVisible) return;
-    const timers = steps.map((_, index) =>
-      setTimeout(() => setActiveStep(index), 400 + index * STEP_INTERVAL)
-    );
-    return () => timers.forEach(clearTimeout);
-  }, [isVisible]);
+  // The connector fills as the steps scroll through the viewport;
+  // each step lights up once the line reaches it.
+  const gridRef = useScrollProgress<HTMLDivElement>(
+    (p) => {
+      if (lineRef.current) lineRef.current.style.transform = `scaleX(${p})`;
+      const step = Math.floor(p * (steps.length - 1) + 0.02);
+      setActiveStep(p <= 0 ? -1 : Math.min(step, steps.length - 1));
+    },
+    { start: 0.85, end: 0.75 }
+  );
 
   return (
-    <section ref={sectionRef} className="py-16 md:py-24 bg-primary2 bg-blueprint">
-      <div className="container mx-auto px-4">
-        <div
-          className={`text-center max-w-2xl mx-auto mb-14 md:mb-20 transition-all duration-1000 ${
-            isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
-          }`}
-        >
-          <Eyebrow>03 / How We Work</Eyebrow>
-          <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-primary mt-4">
-            Our Process
+    <section className="relative py-20 md:py-28 bg-primary2 bg-blueprint overflow-hidden">
+      {/* giant outlined word drifting behind */}
+      <div
+        aria-hidden="true"
+        className="absolute -top-6 left-0 whitespace-nowrap font-display font-black uppercase text-[18vw] leading-none text-transparent [-webkit-text-stroke:1px_hsl(var(--primary)/0.08)] animate-marquee select-none pointer-events-none"
+      >
+        Consult · Design · Deliver · Handover · Consult · Design · Deliver · Handover ·
+      </div>
+
+      <div className="container mx-auto px-4 relative">
+        <div ref={headRef} className="text-center max-w-2xl mx-auto mb-16 md:mb-24">
+          <span className={`inline-block transition-all duration-1000 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}>
+            <Eyebrow>03 / How We Work</Eyebrow>
+          </span>
+          <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold text-primary mt-4">
+            <SplitText text="Our Process" play={isVisible} delay={100} />
           </h2>
-          <p className="text-base md:text-lg text-muted-foreground mt-4">
+          <p
+            className={`text-base md:text-lg text-muted-foreground mt-4 transition-all duration-1000 delay-300 ${
+              isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
+            }`}
+          >
             A clear, structured path from first conversation to finished
             structure.
           </p>
         </div>
 
-        <div className="relative grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 md:gap-8">
-          {/* connecting line, desktop only */}
-          <div className="hidden lg:block absolute top-8 left-0 w-full h-px bg-border">
+        <div ref={gridRef} className="relative grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-12 md:gap-8">
+          {/* connecting line between first and last step, desktop only */}
+          <div className="hidden lg:block absolute top-8 left-[12.5%] right-[12.5%] h-px border-t border-dashed border-primary/25">
             <div
-              className="h-px bg-primary transition-all ease-out"
-              style={{
-                width:
-                  activeStep < 0
-                    ? "0%"
-                    : `${(activeStep / (steps.length - 1)) * 100}%`,
-                transitionDuration: `${STEP_INTERVAL}ms`,
-              }}
+              ref={lineRef}
+              className="absolute -top-px left-0 h-[2px] w-full origin-left bg-primary"
+              style={{ transform: "scaleX(0)" }}
             />
           </div>
 
           {steps.map((step, index) => {
             const Icon = step.icon;
             const reached = activeStep >= index;
+            const current = activeStep === index;
             return (
               <div
                 key={step.title}
-                className={`relative flex flex-col items-center text-center group transition-all duration-700 ${
-                  isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"
-                }`}
-                style={{ transitionDelay: `${index * 120}ms` }}
+                className="relative flex flex-col items-center text-center group"
               >
                 <div
-                  className={`relative z-10 h-16 w-16 rounded-full flex items-center justify-center mb-5 shadow-sm transition-all duration-500 group-hover:shadow-lg group-hover:-translate-y-1 ${
+                  className={`relative z-10 h-16 w-16 rounded-full flex items-center justify-center mb-6 transition-all duration-700 [transition-timing-function:cubic-bezier(0.19,1,0.22,1)] group-hover:-translate-y-1 ${
                     reached
-                      ? "bg-primary border-2 border-primary scale-105"
-                      : "bg-white border-2 border-primary/20"
+                      ? "bg-primary border-2 border-primary scale-110 shadow-xl shadow-primary/30"
+                      : "bg-white border-2 border-primary/20 scale-90"
                   }`}
                 >
+                  {current && (
+                    <span className="absolute inset-0 rounded-full bg-primary/40 animate-ping" />
+                  )}
                   <Icon
-                    className={`h-7 w-7 transition-all duration-500 group-hover:scale-110 ${
+                    className={`relative h-7 w-7 transition-all duration-500 group-hover:scale-110 group-hover:rotate-12 ${
                       reached ? "text-primary-foreground" : "text-primary/40"
                     }`}
                   />
                   <span
-                    className={`absolute -top-2 -right-2 h-6 w-6 rounded-full text-xs font-bold flex items-center justify-center transition-all duration-500 ${
+                    className={`absolute -top-2 -right-2 h-6 w-6 rounded-full font-mono text-[11px] font-bold flex items-center justify-center transition-all duration-500 ${
                       reached
-                        ? "bg-primary2 text-primary scale-100"
+                        ? "bg-primary2 text-primary scale-100 ring-2 ring-primary"
                         : "bg-primary/30 text-primary-foreground scale-90"
                     }`}
                   >
@@ -122,15 +120,15 @@ const ProcessSection = () => {
                   </span>
                 </div>
                 <h3
-                  className={`text-lg md:text-xl font-bold mb-2 transition-colors duration-500 ${
-                    reached ? "text-primary" : "text-primary/40"
+                  className={`font-display uppercase text-xl md:text-2xl font-bold mb-2 transition-all duration-700 ${
+                    reached ? "text-primary translate-y-0" : "text-primary/30 translate-y-2"
                   }`}
                 >
                   {step.title}
                 </h3>
                 <p
-                  className={`text-sm md:text-base leading-relaxed max-w-[220px] transition-colors duration-500 ${
-                    reached ? "text-muted-foreground" : "text-muted-foreground/50"
+                  className={`text-sm md:text-base leading-relaxed max-w-[230px] transition-all duration-700 ${
+                    reached ? "text-muted-foreground opacity-100" : "text-muted-foreground opacity-40"
                   }`}
                 >
                   {step.description}

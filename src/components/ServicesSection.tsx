@@ -1,6 +1,8 @@
 import { Building2, ShieldCheck, Anchor, Info, ClipboardCheck } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { ArrowUpRight } from "lucide-react";
 import Eyebrow from "@/components/Eyebrow";
+import SplitText from "@/components/motion/SplitText";
 
 const services = [
   {
@@ -60,8 +62,8 @@ const ServicesSection = () => {
           }`}
         >
           <Eyebrow>What We Do</Eyebrow>
-          <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-primary mt-4">
-            Capabilities Built Around Your Structure
+          <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold text-primary mt-4">
+            <SplitText text="Capabilities Built Around Your Structure" play={isVisible} delay={100} stagger={70} />
           </h2>
         </div>
 
@@ -74,22 +76,22 @@ const ServicesSection = () => {
                 key={service.title}
                 onMouseEnter={() => setActive(index)}
                 onTouchStart={() => setActive(index)}
-                className={`group relative grid grid-cols-[auto_1fr] md:grid-cols-[120px_auto_1fr] items-center gap-4 md:gap-8 px-4 md:px-6 py-6 md:py-8 rounded-xl cursor-default overflow-hidden transition-all duration-700 ${
+                className={`group relative grid grid-cols-[auto_1fr] md:grid-cols-[120px_auto_1fr_auto] items-center gap-4 md:gap-8 px-4 md:px-6 py-6 md:py-8 rounded-xl cursor-default overflow-hidden transition-all duration-700 ${
                   isVisible ? "opacity-100 translate-x-0" : "opacity-0 -translate-x-10"
                 }`}
                 style={{ transitionDelay: `${index * 100}ms` }}
               >
                 {/* background fill sweeps in from the left on active */}
                 <div
-                  className={`absolute inset-0 bg-primary2/50 transition-transform duration-500 ease-out origin-left ${
+                  className={`absolute inset-0 bg-primary2/60 transition-transform duration-700 [transition-timing-function:cubic-bezier(0.19,1,0.22,1)] origin-left ${
                     isActive ? "scale-x-100" : "scale-x-0"
                   }`}
                   style={{ transformOrigin: "left" }}
                 />
 
                 <span
-                  className={`relative hidden md:block text-5xl lg:text-6xl font-black tabular-nums transition-colors duration-500 ${
-                    isActive ? "text-primary" : "text-primary/10"
+                  className={`relative hidden md:block text-5xl lg:text-6xl font-black tabular-nums transition-all duration-700 ${
+                    isActive ? "text-primary translate-x-2" : "text-primary/10"
                   }`}
                 >
                   {String(index + 1).padStart(2, "0")}
@@ -115,6 +117,16 @@ const ServicesSection = () => {
                     {service.description}
                   </p>
                 </div>
+
+                <span
+                  className={`relative hidden md:flex h-14 w-14 rounded-full border items-center justify-center transition-all duration-700 [transition-timing-function:cubic-bezier(0.19,1,0.22,1)] ${
+                    isActive
+                      ? "bg-primary border-primary text-primary2 rotate-0 scale-100 opacity-100"
+                      : "border-primary/20 text-primary -rotate-45 scale-75 opacity-0"
+                  }`}
+                >
+                  <ArrowUpRight className="h-6 w-6" />
+                </span>
               </div>
             );
           })}

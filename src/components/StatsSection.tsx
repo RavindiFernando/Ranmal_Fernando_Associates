@@ -1,151 +1,133 @@
-import { Award, Building, Clock, Shield } from "lucide-react";
-import { useState, useEffect, useRef } from "react";
+import { useRef } from "react";
 import Eyebrow from "@/components/Eyebrow";
+import SplitText from "@/components/motion/SplitText";
+import CountUp from "@/components/motion/CountUp";
+import Scramble from "@/components/motion/Scramble";
+import RotatingBadge from "@/components/motion/RotatingBadge";
+import { useInView, useScrollProgress } from "@/lib/motion";
 
-const stats = [
+type Stat = {
+  label: string;
+  description: string;
+  render: (play: boolean) => React.ReactNode;
+};
+
+const stats: Stat[] = [
   {
-    icon: Award,
-    value: "19+",
     label: "Years of Excellence",
     description: "Serving the engineering industry with distinction",
+    render: (play) => <CountUp to={19} suffix="+" play={play} duration={1800} />,
   },
   {
-    icon: Building,
-    value: "3000+",
     label: "Projects Completed",
     description: "Successfully delivered across various sectors",
+    render: (play) => <CountUp to={3000} suffix="+" play={play} />,
   },
   {
-    icon: Clock,
-    value: "100%",
     label: "On-Time Delivery",
     description: "Meeting deadlines with precision",
+    render: (play) => <CountUp to={100} suffix="%" play={play} duration={2000} />,
   },
   {
-    icon: Shield,
-    value: "Zero",
     label: "Safety Incidents",
     description: "Committed to workplace safety excellence",
+    render: (play) => <Scramble text="Zero" play={play} duration={1600} />,
   },
 ];
 
 const StatsSection = () => {
-  const [isVisible, setIsVisible] = useState(false);
-  const [animatedValues, setAnimatedValues] = useState(stats.map(() => 0));
-  const sectionRef = useRef(null);
+  const [sectionRef, isVisible] = useInView<HTMLElement>();
+  const imgRef = useRef<HTMLImageElement>(null);
 
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsVisible(true);
-          // Animate the numbers
-          stats.forEach((stat, index) => {
-            const target = parseInt(stat.value) || 100;
-            let current = 0;
-            const increment = target / 50;
-            const timer = setInterval(() => {
-              current += increment;
-              if (current >= target) {
-                current = target;
-                clearInterval(timer);
-              }
-              setAnimatedValues(prev => {
-                const newValues = [...prev];
-                newValues[index] = Math.floor(current);
-                return newValues;
-              });
-            }, 40);
-          });
-        }
-      },
-      { threshold: 0, rootMargin: "0px 0px -10% 0px" }
-    );
-
-    if (sectionRef.current) {
-      observer.observe(sectionRef.current);
-    }
-
-    return () => observer.disconnect();
-  }, []);
+  // Image drifts inside its frame as the section scrolls past.
+  const frameRef = useScrollProgress<HTMLDivElement>((p) => {
+    if (imgRef.current) imgRef.current.style.transform = `translateY(${(p - 0.5) * -60}px) scale(1.15)`;
+  });
 
   return (
-    <section ref={sectionRef} className="bg-background relative py-20 overflow-hidden">
+    <section ref={sectionRef} className="bg-background relative py-20 md:py-28 overflow-hidden">
       <div className="container mx-auto px-4 relative z-10">
         {/* Section header */}
-        <div className={`text-center mb-12 md:mb-16 transition-all duration-1000 ${
-          isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
-        }`}>
-          <Eyebrow>01 / Track Record</Eyebrow>
-          <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-primary mb-4 md:mb-6">
-            Proven Track Record of Excellence
+        <div className="text-center mb-14 md:mb-20">
+          <span
+            className={`inline-block transition-all duration-1000 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}
+          >
+            <Eyebrow>01 / Track Record</Eyebrow>
+          </span>
+          <h2 className="mt-4 text-3xl md:text-5xl lg:text-6xl font-bold text-primary mb-5 md:mb-6">
+            <SplitText text="Proven Track Record" play={isVisible} delay={100} />
+            <br />
+            <SplitText text="of Excellence" play={isVisible} delay={340} className="text-primary/60" />
           </h2>
-          <p className="text-lg md:text-xl text-primary max-w-3xl mx-auto leading-relaxed px-4">
+          <p
+            className={`text-lg md:text-xl text-primary/80 max-w-3xl mx-auto leading-relaxed px-4 transition-all duration-1000 delay-500 ${
+              isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
+            }`}
+          >
             Our achievements speak for themselves. With nearly two decades of experience and thousands of successful projects,
             we continue to set the standard in engineering excellence.
           </p>
         </div>
 
-        <div className="grid lg:grid-cols-2 gap-12 md:gap-16 items-center max-w-7xl mx-auto">
+        <div className="grid lg:grid-cols-2 gap-14 md:gap-16 items-center max-w-7xl mx-auto">
           {/* Left side - Image */}
-          <div className={`relative transition-all duration-1000 ${
-            isVisible ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-8'
-          }`} style={{ transitionDelay: '300ms' }}>
-            <div className="relative rounded-2xl overflow-hidden shadow-2xl w-full max-w-[480px] h-auto mx-auto">
-              <img 
-              src="/images/stats.jpg" 
-              alt="Engineering Excellence" 
-              className="w-full h-full object-cover" 
-              />
+          <div className="relative w-full max-w-[480px] mx-auto">
+            <div
+              ref={frameRef}
+              data-inview={isVisible}
+              className="relative rounded-[2rem] overflow-hidden shadow-2xl shadow-primary/20"
+            >
+              <div className="wipe" style={{ ["--delay" as string]: "200ms" }}>
+                <img
+                  ref={imgRef}
+                  src="/images/stats.jpg"
+                  alt="Engineering Excellence"
+                  className="w-full h-full object-cover will-change-transform"
+                  style={{ transform: "scale(1.15)" }}
+                />
+              </div>
             </div>
+            <RotatingBadge
+              text="Structural · Engineering · Since 2007 · "
+              className={`absolute -bottom-10 -right-4 md:-right-12 text-primary bg-primary2 rounded-full shadow-xl transition-all duration-1000 delay-700 ${
+                isVisible ? "opacity-100 scale-100" : "opacity-0 scale-50"
+              }`}
+            >
+              <img src="/images/logo.png" alt="" className="h-9 w-auto" />
+            </RotatingBadge>
           </div>
 
           {/* Right side - Stats */}
-          <div className="space-y-6 md:space-y-8">
+          <div className="divide-y divide-primary/10 border-y border-primary/10">
             {stats.map((stat, index) => (
-              <div 
-                key={index} 
-                className={`flex items-center space-x-4 md:space-x-6 p-4 rounded-xl bg-primary2/50 transition-all duration-700 hover:bg-primary2 hover:shadow-lg group ${
-                  isVisible 
-                    ? 'transform translate-x-0 opacity-100' 
-                    : 'transform translate-x-8 opacity-0'
+              <div
+                key={stat.label}
+                className={`group relative flex items-center gap-5 md:gap-8 py-6 md:py-7 px-2 overflow-hidden transition-all duration-1000 [transition-timing-function:cubic-bezier(0.19,1,0.22,1)] ${
+                  isVisible ? "translate-x-0 opacity-100" : "translate-x-12 opacity-0"
                 }`}
-                style={{ transitionDelay: `${500 + index * 100}ms` }}
+                style={{ transitionDelay: `${400 + index * 120}ms` }}
               >
-                {/* Large number */}
-                <div className="flex-shrink-0 w-32 sm:w-36 md:w-40">
-                  <h3 className="text-3xl sm:text-4xl md:text-5xl xl:text-5xl font-black bg-primary/75 bg-clip-text text-transparent leading-none whitespace-nowrap group-hover:scale-105 transition-transform duration-300">
-                    {stat.value.includes('%') || stat.value === 'Zero' 
-                      ? stat.value 
-                      : `${animatedValues[index]}${stat.value.includes('+') ? '+' : ''}`
-                    }
+                {/* hover fill sweeps up */}
+                <span className="absolute inset-0 bg-primary2/60 translate-y-full group-hover:translate-y-0 transition-transform duration-500 [transition-timing-function:cubic-bezier(0.19,1,0.22,1)]" />
+
+                <span className="relative font-mono text-xs text-primary/40 self-start pt-2">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+
+                <div className="relative flex-shrink-0 w-32 sm:w-48 xl:w-56">
+                  <h3 className="font-display text-4xl sm:text-5xl xl:text-6xl font-black text-primary leading-none whitespace-nowrap transition-transform duration-500 group-hover:translate-x-2">
+                    {stat.render(isVisible)}
                   </h3>
                 </div>
 
-                {/* Content */}
-                <div className="flex-grow">
-                  <h4 className="text-lg md:text-xl font-bold text-gray-800 mb-1 md:mb-2 group-hover:text-gray-900 transition-colors duration-300">
-                    {stat.label}
-                  </h4>
-                  <p className="text-sm md:text-base text-gray-600 leading-relaxed group-hover:text-gray-700 transition-colors duration-300">
-                    {stat.description}
-                  </p>
-                  
-                  {/* Progress bar */}
-                  <div className="mt-2 md:mt-3 h-1 bg-gray-200 rounded-full overflow-hidden">
-                    <div 
-                      className={`h-full bg-gradient-to-r from-primary to-primary-glow transition-all duration-1000 ease-out ${
-                        isVisible ? 'w-full' : 'w-0'
-                      }`}
-                      style={{ transitionDelay: `${600 + index * 150}ms` }}
-                    ></div>
-                  </div>
+                <div className="relative flex-grow">
+                  <h4 className="text-lg md:text-xl font-bold text-primary mb-1">{stat.label}</h4>
+                  <p className="text-sm md:text-base text-muted-foreground leading-relaxed">{stat.description}</p>
                 </div>
               </div>
             ))}
           </div>
         </div>
-
       </div>
     </section>
   );
